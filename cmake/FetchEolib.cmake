@@ -7,8 +7,8 @@ set(EOLIB_OFFLINE ${EOSERV_OFFLINE} CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
 	eolib
-	URL https://github.com/ethanmoffat/eolib-cpp/releases/download/v0.1.0-beta.7/eolib-0.1.0-beta.7-src.tar.gz
-	URL_HASH SHA512=c2eeaae810933d000e184739af045e408202d001d3e9201c00e949999c1474b945c6b2bd96353a0542729e7384bf35e0a109250ab66aed56d04ce62f1f81f0a6)
+	URL https://github.com/ethanmoffat/eolib-cpp/releases/download/v0.1.0-beta.8/eolib-0.1.0-beta.8-src.tar.gz
+	URL_HASH SHA512=18ef168f308cda1a7fbf04d677fa2a64b13dd5cb43b6be543e8d36bd55f633293586c35781d88eb561f659af58a9a82a1d6d7bed7cb7a93a842fcd1c3ee371a5)
 
 if(EOSERV_OFFLINE AND NOT EXISTS "${FETCHCONTENT_BASE_DIR}/eolib-src/CMakeLists.txt")
 	message(FATAL_ERROR "EOSERV_OFFLINE is ON, but eolib has not been downloaded to ${FETCHCONTENT_BASE_DIR}/eolib-src. Configure this build directory once without EOSERV_OFFLINE.")
