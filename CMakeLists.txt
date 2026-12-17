@@ -190,7 +190,7 @@ if(EOSERV_BUILD_TESTS)
 
 	target_include_directories(etheos_test PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/json)
 	target_include_directories(etheos_test PUBLIC ${CMAKE_BINARY_DIR}/googletest-src/googlemock/include)
-	target_link_libraries(etheos_test gtest_main gmock etheos_lib)
+	target_link_libraries(etheos_test gtest gmock etheos_lib)
 
 	if(EOSERV_USE_PRECOMPILED_HEADERS)
 		add_dependencies(etheos_test eoserv-pch)

@@ -4,6 +4,7 @@
 
 #include "config.hpp"
 #include "eoserv_config.hpp"
+#include "pubfiles.hpp"
 
 static void CreateConfigWithTestDefaults(Config& config, Config& admin_config)
 {
@@ -13,10 +14,10 @@ static void CreateConfigWithTestDefaults(Config& config, Config& admin_config)
     // these are needed for the test to run
     // test assumes relative to directory {install_dir}/test
     config["ServerLanguage"] = "../lang/en.ini";
-    config["EIF"] = "../data/pub/empty.eif";
-    config["ENF"] = "../data/pub/empty.enf";
-    config["ESF"] = "../data/pub/empty.esf";
-    config["ECF"] = "../data/pub/empty.ecf";
+    config["EIF"] = TestEifFile;
+    config["ENF"] = TestEnfFile;
+    config["ESF"] = TestEsfFile;
+    config["ECF"] = TestEcfFile;
 
     config["DropsFile"] = "../data/drops.ini";
     config["ShopsFile"] = "../data/shops.ini";

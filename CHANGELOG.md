@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- `etheos_test` checks the installed `empty.*` pub files before running. It stops with a clear error if they're missing, are Git LFS pointers (`git lfs pull` was never run) or don't start with the expected file type (`EIF`, `ENF`, `ESF`, `ECF`).
+
 ### Changed
 - `build-linux.sh` and `build-windows.ps1` only build the unit tests when tests are run (`-t`/`-Test`). The `EOSERV_BUILD_TESTS` CMake option (default `ON`) controls this for other builds.
 

@@ -288,6 +288,7 @@ set(TestFiles
 	src/test/database_test.cpp
 	src/test/eoclient_test.cpp
 	src/test/eodata_test.cpp
+	src/test/main.cpp
 	src/test/map_effect_test.cpp
 	src/test/map_pk_test.cpp
 	src/test/map_send_test.cpp
