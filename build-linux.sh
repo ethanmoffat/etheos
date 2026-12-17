@@ -12,6 +12,7 @@ function main() {
   local opt_clean="false"
   local opt_help="false"
   local opt_test="false"
+  local build_tests="OFF"
   local mariadb="ON"
   local sqlite="ON"
   local sqlserver="ON"
@@ -32,10 +33,11 @@ function main() {
         shift
         ;;
       -n|--no-install)
-        target="eoserv"
+        target="etheos"
         ;;
       -t|--test)
         opt_test="true"
+        build_tests="ON"
         ;;
       -h|--help)
         opt_help="true"
@@ -86,6 +88,12 @@ function main() {
     return 1
   fi
 
+  # Tests run from the install directory
+  if [[ "${opt_test}" == "true" && "${target}" != "install" ]]; then
+    echo "Error: option -t|--test can't be combined with -n|--no-install"
+    return 1
+  fi
+
   echo ""
   echo "Build mode: ${build_mode}"
   echo "Build directory: ${build_dir}"
@@ -93,6 +101,7 @@ function main() {
   echo "MariaDB support: ${mariadb}"
   echo "SQLite support: ${sqlite}"
   echo "SQL Server support: ${sqlserver}"
+  echo "Build tests: ${build_tests}"
 
   if [[ "${opt_clean}" == "true" ]]; then
     echo ""
@@ -114,6 +123,7 @@ function main() {
   cmake_macros+=("-DEOSERV_WANT_MYSQL=${mariadb}")
   cmake_macros+=("-DEOSERV_WANT_SQLITE=${sqlite}")
   cmake_macros+=("-DEOSERV_WANT_SQLSERVER=${sqlserver}")
+  cmake_macros+=("-DEOSERV_BUILD_TESTS=${build_tests}")
 
   pushd "${build_dir}" > /dev/null
 
@@ -150,7 +160,7 @@ function display_usage() {
   echo "  -c --clean                  Clean before building."
   echo "  -b <dir> --build_dir <dir>  Build directory [default: build]."
   echo "  -n --no-install             Build without local install."
-  echo "  -t --test                   Execute tests."
+  echo "  -t --test                   Build and execute tests (requires install)."
   echo "  --mariadb (ON|OFF)          MariaDB/MySQL support [default: OFF]."
   echo "  --sqlite (ON|OFF)           SQLite support [default: OFF]."
   echo "  --sqlserver (ON|OFF)        SQL Server support [default: ON]."

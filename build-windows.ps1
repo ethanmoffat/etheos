@@ -2,6 +2,7 @@ param (
     [switch]$Clean,
     [switch]$Debug,
     [switch]$Test,
+    [switch]$NoInstall,
     [switch]$Offline,
     [string]$SqlServer="ON",
     [string]$MariaDB="ON",
@@ -35,6 +36,13 @@ function EnsureMariaDB() {
 
 if (-not (Get-Command cmake)) {
     Write-Error "CMake is not installed. Please install CMake before running this script."
+    exit -1
+}
+
+# Tests run from the install directory
+#
+if ($Test -and $NoInstall) {
+    Write-Error "-Test can't be combined with -NoInstall."
     exit -1
 }
 
@@ -98,11 +106,23 @@ $SqlServerFlag="-DEOSERV_WANT_SQLSERVER=$($SqlServer)"
 $MariaDBFlag="-DEOSERV_WANT_MYSQL=$($MariaDB)"
 $SqliteFlag="-DEOSERV_WANT_SQLITE=$($Sqlite)"
 
+if ($Test) {
+    $BuildTestsFlag = "-DEOSERV_BUILD_TESTS=ON"
+} else {
+    $BuildTestsFlag = "-DEOSERV_BUILD_TESTS=OFF"
+}
+
+if ($NoInstall) {
+    $target = "etheos"
+} else {
+    $target = "INSTALL"
+}
+
 # For building on Windows, force precompiled headers off
 #
 $PrecompiledHeadersFlag = "-DEOSERV_USE_PRECOMPILED_HEADERS=OFF"
 
-cmake $SqlServerFlag $MariaDBFlag $SqliteFlag $PrecompiledHeadersFlag -DCMAKE_GENERATOR_PLATFORM=Win32 $OfflineFlag -G $generator ..
+cmake $SqlServerFlag $MariaDBFlag $SqliteFlag $BuildTestsFlag $PrecompiledHeadersFlag -DCMAKE_GENERATOR_PLATFORM=Win32 $OfflineFlag -G $generator ..
 $tmpResult=$?
 if (-not $tmpResult)
 {
@@ -111,7 +131,7 @@ if (-not $tmpResult)
     exit $tmpResult
 }
 
-cmake --build . --config $buildMode --target INSTALL --
+cmake --build . --config $buildMode --target $target --
 $tmpResult=$?
 if (-not $tmpResult)
 {
@@ -125,5 +145,11 @@ Set-Location $PSScriptRoot
 if ($Test) {
     Set-Location install/test
     ./etheos_test.exe
+    $testResult = $LASTEXITCODE
     Set-Location $PSScriptRoot
+
+    if ($testResult -ne 0) {
+        Write-Error "Unit tests failed!"
+        exit $testResult
+    }
 }

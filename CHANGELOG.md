@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- `build-linux.sh` and `build-windows.ps1` only build the unit tests when tests are run (`-t`/`-Test`). The `EOSERV_BUILD_TESTS` CMake option (default `ON`) controls this for other builds.
+
+### Fixed
+- `build-linux.sh -n` builds the `etheos` target instead of the old `eoserv` target, which no longer exists. `build-windows.ps1` has a matching `-NoInstall` switch.
+
 ## [0.7.1] - 2026-03-24
 
 ### Added

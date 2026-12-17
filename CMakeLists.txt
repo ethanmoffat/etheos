@@ -38,6 +38,8 @@ option(EOSERV_DEBUG_QUERIES "Enables printing of database queries to debug outpu
 
 option(EOSERV_OFFLINE "Enables build when working offline (no internet connection)" OFF)
 
+option(EOSERV_BUILD_TESTS "Builds the etheos_test unit test runner." ON)
+
 # --------------
 #  Source files
 # --------------
@@ -163,7 +165,9 @@ endif()
 #  Test files
 # ------------
 
-include(DownloadGoogleTest)
+if(EOSERV_BUILD_TESTS)
+	include(DownloadGoogleTest)
+endif()
 
 # -----------
 #  eolib-cpp
@@ -177,20 +181,23 @@ include(FetchEolib)
 
 add_library(etheos_lib STATIC ${eoserv_SOURCE_FILES})
 add_executable(etheos ${eoserv_MAIN_FILES})
-add_executable(etheos_test ${TestFiles})
 
 target_compile_features(etheos_lib PUBLIC cxx_std_17)
 target_link_libraries(etheos_lib eolib::eolib)
 
-target_include_directories(etheos_test PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/json)
-target_include_directories(etheos_test PUBLIC ${CMAKE_BINARY_DIR}/googletest-src/googlemock/include)
-target_link_libraries(etheos_test gtest_main gmock etheos_lib)
+if(EOSERV_BUILD_TESTS)
+	add_executable(etheos_test ${TestFiles})
 
-if(EOSERV_USE_PRECOMPILED_HEADERS)
-	add_dependencies(etheos_test eoserv-pch)
+	target_include_directories(etheos_test PUBLIC ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/json)
+	target_include_directories(etheos_test PUBLIC ${CMAKE_BINARY_DIR}/googletest-src/googlemock/include)
+	target_link_libraries(etheos_test gtest_main gmock etheos_lib)
+
+	if(EOSERV_USE_PRECOMPILED_HEADERS)
+		add_dependencies(etheos_test eoserv-pch)
+	endif()
+
+	add_test(NAME etheos_test COMMAND etheos_test)
 endif()
-
-add_test(NAME etheos_test COMMAND etheos_test)
 
 set (CMAKE_INSTALL_PREFIX ${CMAKE_SOURCE_DIR}/install)
 
@@ -252,7 +259,9 @@ target_link_libraries(etheos etheos_lib)
 target_link_libraries(etheos_lib ${eoserv_LIBRARIES})
 
 install(TARGETS etheos RUNTIME DESTINATION .)
-install(TARGETS etheos_test RUNTIME DESTINATION ./test)
+if(EOSERV_BUILD_TESTS)
+	install(TARGETS etheos_test RUNTIME DESTINATION ./test)
+endif()
 
 foreach (File ${ExtraFiles})
 	get_filename_component(Dir "${File}" DIRECTORY)
